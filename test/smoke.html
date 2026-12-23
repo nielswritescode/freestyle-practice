@@ -117,7 +117,7 @@ test("broad click sweep across every major control throws no errors", async (doc
     ".lang-pill", ".count-pill", ".sensitive-mode-pill", ".category-pill", ".pos-pill", ".reveal-mode-pill",
     ".def-style-pill", ".practice-pill", ".timer-mode-pill", ".theme-swatch",
     ".timer-duration-btn", "#timerLoopBtn", "#timerReturnBtn", "#timerConfirmBtn",
-    "#timerSoundPreviewBtn", ".timer-sound-pill", "#showAllDefsBtn", "#csvResetBtn",
+    "#timerSoundPreviewBtn", ".timer-sound-pill", ".timer-size-pill", "#showAllDefsBtn", "#csvResetBtn",
     "#csvExampleBtn", "#refreshBtnTop", "#refreshBtnBottom", "#playlistToggle",
     "#autoRefreshToggle", "#downloadDeletedBtn", "#clearDeletedBtn", "#showTimerBtn",
     "#hideUiBtn", "#localPlayerPrevBtn", "#localPlayerPlayBtn", "#localPlayerNextBtn",
@@ -416,6 +416,26 @@ test("timer: loop enabled in multi mode must not leak into simple mode", async (
   await sleep(1300); // let the 1s countdown actually complete
   assertEqual(displayOf(doc.getElementById("timerSetup")), "flex", "simple timer should stop after finishing, not loop back to running");
   assertEqual(displayOf(doc.getElementById("timerRunning")), "none", "running view should hide once the un-looped simple timer finishes");
+});
+
+test("timer size Big fills the screen only while running, and persists", async (doc, win) => {
+  doc.getElementById("advancedDetails").open = true;
+  doc.getElementById("showTimerBtn").click();
+  doc.querySelector('.timer-size-pill[data-timer-size="big"]').click();
+  assert(!doc.body.classList.contains("timer-big"), "big layout should not apply before a countdown starts");
+  doc.querySelector(".timer-duration-btn").click();
+  assert(doc.body.classList.contains("timer-big"), "big layout should apply while running");
+  const panelH = doc.getElementById("timerPanel").getBoundingClientRect().height;
+  assert(panelH >= win.innerHeight * 0.95, `big timer panel should cover the viewport (got ${panelH} of ${win.innerHeight})`);
+  doc.getElementById("timerCountdown").click();
+  assert(!doc.body.classList.contains("timer-big"), "big layout should go away after stopping");
+
+  const fresh = await loadFreshApp();
+  try {
+    assert(fresh.doc.querySelector('.timer-size-pill[data-timer-size="big"]').classList.contains("active"), "Big size should persist across a reload");
+  } finally {
+    fresh.iframe.remove();
+  }
 });
 
 test("timer durations are editable, apply live, and persist", async (doc) => {

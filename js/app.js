@@ -150,6 +150,8 @@
   let timerVolume = 0.7; // 0..1, unlike the rest of the timer state this IS persisted — it's a preference, not session state
   let timerMode = "simple"; // 'simple' | 'multi' — also persisted, unlike the live countdown itself (see the timer state block below)
   let timerLoop = false;
+  const TIMER_SIZES = ["normal", "big"];
+  let timerSize = "normal"; // 'big' makes a running countdown fill almost the whole screen; persisted
   let timerDurationMinutes = [5, 10, 15, 20, 25, 30]; // editable via the Advanced-panel inputs, also persisted
   const TIMER_DURATION_UNITS = ["minutes", "seconds"];
   let timerDurationUnit = "minutes"; // whether the 6 values above mean minutes or seconds; also persisted
@@ -279,6 +281,7 @@
     if (TIMER_DURATION_UNITS.includes(stored.timerDurationUnit)) timerDurationUnit = stored.timerDurationUnit;
     if (stored.timerMode === "simple" || stored.timerMode === "multi") timerMode = stored.timerMode;
     if (typeof stored.timerLoop === "boolean") timerLoop = stored.timerLoop;
+    if (TIMER_SIZES.includes(stored.timerSize)) timerSize = stored.timerSize;
     if (typeof stored.metronomeBpm === "number" && stored.metronomeBpm >= 40 && stored.metronomeBpm <= 240) {
       metronomeBpm = stored.metronomeBpm;
     }
@@ -336,6 +339,7 @@
         timerDurationUnit,
         timerMode,
         timerLoop,
+        timerSize,
         metronomeBpm,
         metronomeVolume,
         metronomeEmphasisEvery,
@@ -475,6 +479,7 @@
   const timerMultiActions = document.getElementById("timerMultiActions");
   const timerReturnBtn = document.getElementById("timerReturnBtn");
   const timerLoopBtn = document.getElementById("timerLoopBtn");
+  const timerSizePills = document.querySelectorAll(".timer-size-pill");
   const timerConfirmBtn = document.getElementById("timerConfirmBtn");
   const timerRunningEl = document.getElementById("timerRunning");
   const timerRunningSequenceEl = document.getElementById("timerRunningSequence");
@@ -1549,7 +1554,25 @@
     timerRunningNow = false;
     timerRunningEl.hidden = true;
     timerSetup.hidden = false;
+    updateTimerSizeUI();
   }
+
+  // Big size only kicks in while a countdown is actually running — the
+  // setup UI (duration buttons, multi-timer builder) stays a normal bottom
+  // bar, so picking a time doesn't need a full-screen panel.
+  function updateTimerSizeUI() {
+    timerSizePills.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.timerSize === timerSize);
+    });
+    document.body.classList.toggle("timer-big", timerSize === "big" && timerRunningNow);
+  }
+  timerSizePills.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      timerSize = btn.dataset.timerSize;
+      updateTimerSizeUI();
+      saveSettings();
+    });
+  });
 
   function tickTimer() {
     timerRemainingSeconds--;
@@ -1621,6 +1644,7 @@
     timerRunningEl.hidden = false;
     timerRunningSequenceEl.hidden = timerMode !== "multi";
     if (timerMode !== "multi") timerRunningSequenceEl.innerHTML = ""; // clear any squares left from a prior multi-mode run
+    updateTimerSizeUI();
     startCurrentTimerItem();
   }
 
@@ -2818,6 +2842,7 @@
   updateShowTimerBtnUI();
   updateTimerModeUI();
   timerLoopBtn.classList.toggle("active", timerLoop);
+  updateTimerSizeUI();
   updateTimerDurationUnitUI();
   updateTimerSoundUI();
   updateTimerVolumeUI();

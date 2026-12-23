@@ -659,6 +659,22 @@ body.timer-open .wrap{padding-bottom:240px;}
 }
 .timer-countdown:hover{filter:brightness(1.15);}
 .timer-countdown:focus-visible{outline:2px solid var(--ink); outline-offset:4px;}
+/* "Big" timer size (Advanced → Timer size): while a countdown runs, the
+   panel covers the whole viewport and the number is sized off both
+   viewport axes so even "25:00" fits on a phone in portrait. Only applies
+   while running (body.timer-big is set by updateTimerSizeUI in app.js). */
+body.timer-big .timer-panel{
+  top:0;
+  max-height:none;
+  height:100vh;
+  height:100dvh;
+  border-radius:0;
+  border-top:none;
+  justify-content:center;
+}
+body.timer-big .timer-running{flex:1; justify-content:center; gap:3vh;}
+body.timer-big .timer-countdown{font-size:min(32vw,72vh);}
+body.timer-big .timer-square{width:56px; height:56px; font-size:15px;}
 
 .player-select{
   border:1px solid var(--line);
